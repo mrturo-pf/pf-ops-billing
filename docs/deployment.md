@@ -40,5 +40,6 @@ dataset only, plus the job user role).
 
 ## CI status
 
-`deploy.yml` runs validation on pull requests and `workflow_dispatch` only. The `push`
-trigger is added with IMP-056 step 5.
+`deploy.yml` runs on push to `main`, pull requests and `workflow_dispatch`. It passes
+`database_mode: none`, `max_instances: 1` and `concurrency: 1`; `allow_first_deploy: true`
+is removed after the first deploy.
