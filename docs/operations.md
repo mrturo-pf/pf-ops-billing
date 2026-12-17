@@ -6,7 +6,7 @@
   no deploy; rollback is disabling the bad version.
 - Logs carry the request ID, reason codes, counts, bytes billed, and the watermark lag;
   never an amount, recipient, threshold value, or token.
-- A `429` `too_soon` response means a run that did work finished within the minimum
+- A `429` `too_soon` response means a run that attempted the email send within the minimum
   interval; no email is sent.
 
 ## Settings
@@ -16,7 +16,7 @@ Nothing is required at import or build time; collaborators connect on first use.
 | Name | Kind | Meaning |
 | --- | --- | --- |
 | `PF_OPS_BILLING_SMTP` | Secret Manager secret, injected by Cloud Run as an environment variable (never `--set-env-vars`) | SMTP JSON: `host`, `port` (integer), `username`, `password`, `from`, `to` (one address). Exactly these keys; a missing secret is `config_unavailable`, a malformed one `config_invalid`. |
-| `PF_OPS_BILLING_MIN_INTERVAL_SECONDS` | optional environment variable | Minimum seconds between runs that did work (default `600`; a non-numeric, non-finite, or below-`1` value fails startup with `ValueError`). |
+| `PF_OPS_BILLING_MIN_INTERVAL_SECONDS` | optional environment variable | Minimum seconds between runs that attempted the email send (default `600`; a non-numeric, non-finite, or below-`1` value fails startup with `ValueError`). |
 | Parameter `pf-ops-billing-config` | Parameter Manager, global, format JSON | Payload below; project taken from Application Default Credentials. |
 
 Payload (unknown keys are rejected at every level, duplicate keys, floats, `NaN`, and

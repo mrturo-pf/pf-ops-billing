@@ -50,6 +50,9 @@ paths = ["src"]
 min_confidence = 80
 sort_by_size = true
 
+[tool.coverage.run]
+branch = true
+
 [tool.coverage.report]
 exclude_also = ["if __name__ == .__main__.:"]
 

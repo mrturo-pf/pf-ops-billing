@@ -33,7 +33,7 @@ Errors have the body `{"detail": "<code>"}`:
 | --- | --- | --- |
 | 400 | `request_id_malformed` (malformed, oversized, or duplicate `X-Request-ID`) | no |
 | 400 | `body_not_allowed`, `query_not_allowed` | no |
-| 429 | `too_soon` (a run that did work finished within the minimum interval) | no |
+| 429 | `too_soon` (a run attempted the email send, including a failed SMTP attempt, within the minimum interval; failures before the send do not arm it) | no |
 | 500 | `config_invalid`, `currency_mismatch`, `export_schema_invalid`, `internal_error` | no |
 | 503 | `config_unavailable`, `export_unavailable`, `smtp_unavailable`, `work_budget_exceeded` | no (a failure after the data reached the SMTP server may still deliver) |
 
