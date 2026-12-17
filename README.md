@@ -5,8 +5,8 @@ export and emailed with threshold alerts.
 
 ## Overview
 
-Bootstrap skeleton: structure and tooling only, no business logic yet. The service has no
-database and handles no PF domain data. `gcp-scheduler-runner` calls it daily through the
+A daily cloud-cost email report with threshold alerts, built from the Cloud Billing export.
+The service has no database and handles no PF domain data. `gcp-scheduler-runner` calls it daily through the
 API Gateway and `pf-svc-gateway-proxy` as a workload-only route.
 
 ## Quick start

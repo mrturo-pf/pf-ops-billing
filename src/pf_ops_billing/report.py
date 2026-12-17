@@ -190,6 +190,7 @@ class Report:
     provisional_days: int
     watermark: datetime | None
     stale: bool
+    unmatched: int = 0  # service scopes of the thresholds with no export rows
 
     @property
     def critical(self) -> int:
@@ -222,6 +223,7 @@ def build_report(
     now: datetime,
 ) -> Report:
     """Apply the period, settled-day (option C) and threshold rules."""
+    thresholds = list(thresholds)
     r = now.astimezone(SANTIAGO).date()
     y = r - timedelta(days=1)
     present = {row.day for row in rows}
@@ -264,4 +266,12 @@ def build_report(
         ),
         watermark=watermark,
         stale=watermark is None or watermark < now - STALE_AFTER,
+        unmatched=len(
+            {
+                t.scope
+                for t in thresholds
+                if t.scope != "total"
+                and t.scope.removeprefix("service:") not in services
+            }
+        ),
     )
