@@ -42,5 +42,5 @@ dataset only, plus the job user role).
 ## CI status
 
 `deploy.yml` runs on push to `main`, pull requests and `workflow_dispatch`. It passes
-`database_mode: none`, `max_instances: 1` and `concurrency: 1`; `allow_first_deploy: true`
-is removed after the first deploy.
+`database_mode: none`, `max_instances: 1` and `concurrency: 1`. The first deploy (2026-12-17)
+used `allow_first_deploy: true`, since removed; a missing service now fails the deploy.

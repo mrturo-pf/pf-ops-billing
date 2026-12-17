@@ -8,8 +8,6 @@
 #
 # TRIGGERS: push to main, pull_request and workflow_dispatch. Merging deploys.
 #
-# allow_first_deploy: true is for the FIRST deploy only; remove it afterwards.
-#
 # The project ID and provider are identifiers, not secrets; the other PF
 # services commit them in the same way. Never commit keys or credentials.
 # ============================================================
@@ -42,7 +40,6 @@ jobs:
       extra_secret: PF_OPS_BILLING_SMTP=PF_OPS_BILLING_SMTP
       max_instances: 1
       concurrency: 1
-      allow_first_deploy: true
       workload_identity_provider: projects/646185261155/locations/global/workloadIdentityPools/github-actions/providers/github-actions-oidc
       deployer_service_account: pf-ops-billing-deployer@coreassistant-474022.iam.gserviceaccount.com
       smoke_url: ''
