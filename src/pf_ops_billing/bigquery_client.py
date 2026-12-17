@@ -9,6 +9,8 @@ from typing import Any
 
 from google.cloud import bigquery
 
+from pf_ops_billing import deadline
+
 logger = logging.getLogger(__name__)
 
 
@@ -28,6 +30,7 @@ class BigQueryClient:
         timeout_seconds: float,
     ) -> list[dict[str, Any]]:
         """Return the rows as mappings (``NUMERIC`` arrives as ``Decimal``)."""
+        until = deadline.start(timeout_seconds)  # one budget for query and result
         if self._client is None:
             self._client = bigquery.Client()
         job = self._client.query(
@@ -41,6 +44,8 @@ class BigQueryClient:
             ),
             timeout=timeout_seconds,
         )
-        rows = [dict(row.items()) for row in job.result(timeout=timeout_seconds)]
+        rows = [
+            dict(row.items()) for row in job.result(timeout=deadline.remaining(until))
+        ]
         logger.info("bigquery_done bytes_billed=%s", job.total_bytes_billed)
         return rows
