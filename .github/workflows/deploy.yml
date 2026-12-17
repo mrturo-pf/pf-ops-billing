@@ -31,7 +31,7 @@ permissions:
 jobs:
   deploy:
     name: Validation
-    uses: mrturo-pf/pf-svc-common/.github/workflows/deploy-reusable.yml@3272b322455be0546ee1778b85481dce3b720640
+    uses: mrturo-pf/pf-svc-common/.github/workflows/deploy-reusable.yml@be22563901a34f3415f08be72b447097f91d6914
     with:
       repo_name: pf-ops-billing
       service_name: pf-ops-billing
