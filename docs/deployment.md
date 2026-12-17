@@ -1,7 +1,8 @@
 # pf-ops-billing deployment
 
-Stub: completed with IMP-056 step 5. Use placeholders such as `<PROJECT_ID>`; never
-commit real project IDs, service accounts, or addresses.
+Project IDs and service-account addresses are identifiers and are committed in
+`deploy.yml`, as in the other PF services; this page uses `<PROJECT_ID>` for readability.
+Never commit keys or credentials.
 
 ## One-time GCP setup (not part of CI)
 
