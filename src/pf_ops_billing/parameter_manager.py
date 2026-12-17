@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import base64
+import logging
 from datetime import datetime
 from typing import Any
 
 import google.auth
 from google.auth.transport.requests import AuthorizedSession
 
+logger = logging.getLogger(__name__)
 API = "https://parametermanager.googleapis.com/v1"
 PARAMETER = "pf-ops-billing-config"
 SCOPE = "https://www.googleapis.com/auth/cloud-platform"
@@ -35,20 +37,24 @@ class ParameterManagerReader:
         )
         listing = self._get(f"{parent}/versions", timeout_seconds)
         if listing.get("nextPageToken"):  # more than one page: not supported
+            logger.info("config_read_none reason=multiple_pages")
             return None
         try:
             enabled = [
                 v for v in listing.get("parameterVersions", []) if not v.get("disabled")
             ]
             if not enabled:
+                logger.info("config_read_none reason=no_enabled_version")
                 return None
             newest = max(enabled, key=lambda v: (_when(v["createTime"]), v["name"]))
         except (KeyError, TypeError, ValueError, AttributeError):
+            logger.info("config_read_none reason=bad_version_list")
             return None  # invalid content: the caller reports config_invalid
         version = self._get(f"{API}/{newest['name']}?view=FULL", timeout_seconds)
         try:
             return base64.b64decode(version["payload"]["data"]).decode("utf-8")
         except (KeyError, TypeError, ValueError):
+            logger.info("config_read_none reason=bad_payload")
             return None
 
     def _get(self, url: str, timeout_seconds: float) -> dict[str, Any]:

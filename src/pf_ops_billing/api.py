@@ -17,7 +17,7 @@ from fastapi.responses import JSONResponse
 from pf_ops_billing.bigquery_client import BigQueryClient
 from pf_ops_billing.config import parse_config, parse_smtp
 from pf_ops_billing.errors import ReportError
-from pf_ops_billing.logging_config import configure_logging
+from pf_ops_billing.logging_config import configure_logging, current_request_id
 from pf_ops_billing.mailer import SmtpMailer
 from pf_ops_billing.parameter_manager import ParameterManagerReader
 from pf_ops_billing.render import build_message
@@ -103,7 +103,11 @@ def create_app(
             return _fail(400, "request_id_malformed", rid)
         rid = supplied[0].lower() if supplied else str(uuid.uuid4())
         request.state.request_id = rid
-        response = await call_next(request)
+        token = current_request_id.set(rid)
+        try:
+            response = await call_next(request)
+        finally:
+            current_request_id.reset(token)
         response.headers["X-Request-ID"] = rid
         return response
 
@@ -138,7 +142,6 @@ def create_app(
         except Exception:  # noqa: BLE001 - the reason code is the only output
             _log(rid, "report_failed reason=internal_error")
             return _fail(500, "internal_error", rid)
-        state["last_run"] = clock()
         return JSONResponse(body, headers={"X-Request-ID": rid})
 
     def run_report(rid: str) -> dict[str, Any]:
@@ -180,6 +183,8 @@ def create_app(
         report = build_report(rows, watermark, config.thresholds, now)
         message = build_message(report, request_id=rid, smtp=smtp)
         smtp_timeout = timeout(SMTP_TIMEOUT)
+        # Armed on the send attempt: a failed SMTP may still have delivered.
+        state["last_run"] = clock()
         try:
             mailer.send(message, config=smtp, timeout_seconds=smtp_timeout)
         except Exception as error:

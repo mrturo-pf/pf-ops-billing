@@ -79,7 +79,9 @@ def _threshold(item: Any) -> Threshold:
         raise _invalid()
     scope, amount = item["scope"], item["amount_clp"]
     if (
-        item["period"] not in PERIODS
+        not isinstance(item["period"], str)
+        or not isinstance(item["severity"], str)
+        or item["period"] not in PERIODS
         or item["severity"] not in SEVERITIES
         or not isinstance(scope, str)
         or not (scope == "total" or _SCOPE.fullmatch(scope))

@@ -35,8 +35,9 @@ Caller verification is Cloud Run IAM alone, a recorded residual risk; the servic
 decision on `X-PF-*` headers. The controls are mandatory:
 
 - deploy with `--max-instances=1` and `--concurrency=1`;
-- a best-effort in-memory minimum interval between runs that do work (10 minutes by
-  default); a request inside it returns the counted `429` `too_soon` response and sends
+- a best-effort in-memory minimum interval between runs (10 minutes by default), armed when the email send is
+  attempted (a failed SMTP attempt arms it because the mail may have been delivered; failures before the send do
+  not, so a scheduler retry seconds later still runs); a request inside it returns the counted `429` `too_soon` response and sends
   no email.
 
 ## Contracts
@@ -62,6 +63,8 @@ Contract and acceptance tests live in `tests/contract/` and `tests/acceptance/` 
 make install   # venv, dependencies, git hooks
 make check     # all CI quality gates
 ```
+
+CI requires 100% line and branch coverage (`make test-cov`).
 
 ## Workflow
 
