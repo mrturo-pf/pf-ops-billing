@@ -6,9 +6,10 @@
 # created with --disable-vulnerability-scanning, runtime service account,
 # SMTP secret, Parameter Manager parameter, keyless deployer service account).
 #
-# TRIGGERS: pull_request and workflow_dispatch only. The `push` trigger is
-# added with IMP-056 step 5 (the shared workflow has no no-database mode yet,
-# so a merge to main must not try to deploy).
+# TRIGGERS: push to main, pull_request and workflow_dispatch. Merging deploys,
+# so replace every placeholder below before merging this file.
+#
+# allow_first_deploy: true is for the FIRST deploy only; remove it afterwards.
 #
 # Placeholders below are replaced with the real values at deploy time; never
 # commit real project IDs or service-account addresses here.
@@ -17,6 +18,8 @@
 name: CI / Deploy to Cloud Run
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,6 +39,11 @@ jobs:
       artifact_registry_repo: pf-ops-billing
       runtime_service_account: pf-ops-billing@<PROJECT_ID>.iam.gserviceaccount.com
       api_key_secret_name: ''
+      database_mode: none
+      extra_secret: PF_OPS_BILLING_SMTP=PF_OPS_BILLING_SMTP
+      max_instances: 1
+      concurrency: 1
+      allow_first_deploy: true
       workload_identity_provider: projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/<POOL>/providers/<PROVIDER>
       deployer_service_account: pf-ops-billing-deployer@<PROJECT_ID>.iam.gserviceaccount.com
       smoke_url: ''
