@@ -1,5 +1,5 @@
 # ============================================================
-# pf-ops-billing — Cloud Run deploy pipeline (bootstrap skeleton)
+# pf-ops-billing — Cloud Run deploy pipeline
 # ============================================================
 #
 # One-time GCP setup: see docs/deployment.md (Artifact Registry repository

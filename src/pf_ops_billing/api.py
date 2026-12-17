@@ -204,11 +204,13 @@ def create_app(
         )
         _log(
             rid,
-            "report_sent services=%d alerts=%d critical=%d lag_hours=%s",
+            "report_sent services=%d alerts=%d critical=%d lag_hours=%s"
+            " unmatched_thresholds=%d",
             len(report.services),
             len(report.alerts),
             report.critical,
             lag,
+            report.unmatched,
         )
         return {
             "status": "sent",

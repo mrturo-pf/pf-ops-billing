@@ -27,6 +27,10 @@ days without export rows, and `provisional_days` the present days not yet settle
 the days from the start of the week or month to yesterday. `export_stale` is `1` when the
 newest export row is older than 48 hours (the response is still `200`).
 
+The success log line also carries `unmatched_thresholds`: how many distinct service scopes
+of the configuration have no export rows in the week or month (a mistyped service ID
+shows here and never raises an alert). It is a log field only, not part of the response.
+
 Errors have the body `{"detail": "<code>"}`:
 
 | Status | Code | Email sent |
@@ -37,6 +41,8 @@ Errors have the body `{"detail": "<code>"}`:
 | 500 | `config_invalid`, `currency_mismatch`, `export_schema_invalid`, `internal_error` | no |
 | 503 | `config_unavailable`, `export_unavailable`, `smtp_unavailable`, `work_budget_exceeded` | no (a failure after the data reached the SMTP server may still deliver) |
 
+The service itself also answers `404` for an unknown path and `405` for another method on
+`/reports/daily` or `/health` (framework responses, no email, `X-Request-ID` echoed).
 `401`, `403`, `404` (unknown backend), `502`, and `504` come from the proxy or gateway.
 Every response echoes `X-Request-ID`, which follows the root contract (a valid UUIDv4 is
 preserved, an uppercase one is normalized, an absent one is generated).
