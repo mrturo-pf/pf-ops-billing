@@ -1,0 +1,43 @@
+# ============================================================
+# pf-ops-billing — Cloud Run deploy pipeline (bootstrap skeleton)
+# ============================================================
+#
+# One-time GCP setup: see docs/deployment.md (Artifact Registry repository
+# created with --disable-vulnerability-scanning, runtime service account,
+# SMTP secret, Parameter Manager parameter, keyless deployer service account).
+#
+# TRIGGERS: pull_request and workflow_dispatch only. The `push` trigger is
+# added with IMP-056 step 5 (the shared workflow has no no-database mode yet,
+# so a merge to main must not try to deploy).
+#
+# Placeholders below are replaced with the real values at deploy time; never
+# commit real project IDs or service-account addresses here.
+# ============================================================
+
+name: CI / Deploy to Cloud Run
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  security-events: write  # required for SARIF upload to GitHub Security
+
+jobs:
+  deploy:
+    name: Validation
+    uses: mrturo-pf/pf-svc-common/.github/workflows/deploy-reusable.yml@b463ee3fd110cf9448d2a69e550bac4daa82a1c6
+    with:
+      repo_name: pf-ops-billing
+      service_name: pf-ops-billing
+      artifact_registry_repo: pf-ops-billing
+      runtime_service_account: pf-ops-billing@<PROJECT_ID>.iam.gserviceaccount.com
+      api_key_secret_name: ''
+      workload_identity_provider: projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/<POOL>/providers/<PROVIDER>
+      deployer_service_account: pf-ops-billing-deployer@<PROJECT_ID>.iam.gserviceaccount.com
+      smoke_url: ''
+      smoke_requires_auth: true
+    secrets: inherit
