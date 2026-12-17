@@ -10,6 +10,8 @@ from typing import Any
 import google.auth
 from google.auth.transport.requests import AuthorizedSession
 
+from pf_ops_billing import deadline
+
 logger = logging.getLogger(__name__)
 API = "https://parametermanager.googleapis.com/v1"
 PARAMETER = "pf-ops-billing-config"
@@ -32,10 +34,11 @@ class ParameterManagerReader:
             self._project = self._project or default_project
         if not self._project:
             raise RuntimeError("no project from Application Default Credentials")
+        until = deadline.start(timeout_seconds)  # one budget for both HTTP calls
         parent = (
             f"{API}/projects/{self._project}/locations/global/parameters/{PARAMETER}"
         )
-        listing = self._get(f"{parent}/versions", timeout_seconds)
+        listing = self._get(f"{parent}/versions", until)
         if listing.get("nextPageToken"):  # more than one page: not supported
             logger.info("config_read_none reason=multiple_pages")
             return None
@@ -50,15 +53,15 @@ class ParameterManagerReader:
         except (KeyError, TypeError, ValueError, AttributeError):
             logger.info("config_read_none reason=bad_version_list")
             return None  # invalid content: the caller reports config_invalid
-        version = self._get(f"{API}/{newest['name']}?view=FULL", timeout_seconds)
+        version = self._get(f"{API}/{newest['name']}?view=FULL", until)
         try:
             return base64.b64decode(version["payload"]["data"]).decode("utf-8")
         except (KeyError, TypeError, ValueError):
             logger.info("config_read_none reason=bad_payload")
             return None
 
-    def _get(self, url: str, timeout_seconds: float) -> dict[str, Any]:
-        response = self._session.get(url, timeout=timeout_seconds)
+    def _get(self, url: str, until: float) -> dict[str, Any]:
+        response = self._session.get(url, timeout=deadline.remaining(until))
         response.raise_for_status()
         return response.json()  # type: ignore[no-any-return]
 

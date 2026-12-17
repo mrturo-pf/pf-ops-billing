@@ -60,8 +60,18 @@ parameter name; do not widen it to the project.
 
 ## Limits and timeouts
 
-Work budget 60 s: parameter read 10 s, query 30 s, SMTP 20 s, each capped by the time
-left. One query per run with `maximum_bytes_billed` of 1 GiB, filtered on the usage day
+Work budget 60 s: parameter read 10 s, query 30 s, SMTP 20 s. Each step starts only if
+budget is left (`work_budget_exceeded` otherwise), and is capped by the time left. Inside
+the parameter read and the query, the second call (the version read, the result wait)
+gets only what the first one left of the step's timeout; an exhausted step ends as
+`config_unavailable` or `export_unavailable`, before any email is sent.
+
+The SMTP step is the exception: `smtplib` applies its timeout to each socket operation
+(connect, two `EHLO`, `STARTTLS`, login, send: about six), so a slow server can take up
+to about six times the step timeout. That can pass the 60 s budget and the runner's 120 s
+timeout, and the runner then reports a failure for a mail that may still have been
+delivered (it does not retry). There is no thread or global kill on purpose: abandoning a
+send in progress would hide a possible delivery. One query per run with `maximum_bytes_billed` of 1 GiB, filtered on the usage day
 in `America/Santiago` and on `_PARTITIONTIME` with a 2-day margin below the window start
 (the margin is to be confirmed against a backfill and the readiness gate).
 
