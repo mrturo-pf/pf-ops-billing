@@ -32,6 +32,11 @@ commit real project IDs, service accounts, or addresses.
 ## Deploy settings
 
 `--max-instances=1 --concurrency=1` (compensating controls, IMP-029 contract section 6a).
+The container listens on port 8080 (`uvicorn pf_ops_billing.api:app`); the local
+`make` port is 8003. The settings are listed in [`operations.md`](operations.md): the
+secret is mounted as the environment variable `PF_OPS_BILLING_SMTP`, and the runtime
+service account reads the parameter and the BigQuery export dataset (data viewer on that
+dataset only, plus the job user role).
 
 ## CI status
 

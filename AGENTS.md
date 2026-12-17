@@ -21,8 +21,8 @@ and `pf-svc-gateway-proxy`. The design is the IMP-056 record in
   is workload-only (`POST /reports/daily`, scope `billing.report`). Do not publish the
   direct Cloud Run URL as a consumer endpoint.
 - Money is `Decimal` end to end. Cast per row in the query, never sum floats, never use
-  `JOIN UNNEST` for credits, round once with `ROUND_HALF_UP`, and parse JSON money with
-  `parse_float=Decimal`.
+  `JOIN UNNEST` for credits, round once with `ROUND_HALF_UP`, and keep money in the
+  parameter a JSON integer (floats are rejected).
 - Never log or return an amount, query row, recipient, threshold value, or token. Logs
   carry the request ID, reason codes, counts, bytes billed, and the watermark lag.
 - No silent fallbacks: a bad configuration or export returns the documented error and
@@ -51,6 +51,10 @@ decision on `X-PF-*` headers. The controls are mandatory:
 - **Workload authentication:** the IMP-029 contract in
   [`pf-improvements`](https://github.com/mrturo-pf/pf-improvements) (section 6a for this
   service) defines principals, scopes, and the waiver.
+
+## Tests
+
+Contract and acceptance tests live in `tests/contract/` and `tests/acceptance/` (shared fakes in `tests/contract/billing_support.py`); the implementation agent may run them but must not edit them. When code and a test disagree, stop and report instead of changing the test.
 
 ## Development and validation
 
