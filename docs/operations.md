@@ -41,8 +41,22 @@ The service lists the parameter versions, takes the newest enabled one by creati
 or more than one page of versions, an undecodable payload (bad base64, non-text), or a
 version without a valid `createTime` is `config_invalid`; a network, HTTP, or IAM error, or
 no project from Application Default Credentials, is `config_unavailable`. The reader uses the REST API with Application Default Credentials,
-so the runtime service account needs the Parameter Manager accessor and viewer roles on
-the parameter (role names unverified).
+so the runtime service account needs `roles/parametermanager.parameterViewer` and no other
+Parameter Manager role (verified in production on 2026-12-17: listing the versions and the
+full view of one version work with it alone).
+
+The one-time grant is a project-level binding with an IAM condition that limits it to the
+one parameter. The condition must accept **both** resource name forms, because the service
+calls the API with the project ID while IAM can evaluate the project number:
+
+```text
+resource.name.startsWith('projects/<PROJECT_NUMBER>/locations/global/parameters/pf-ops-billing-config')
+|| resource.name.startsWith('projects/<PROJECT_ID>/locations/global/parameters/pf-ops-billing-config')
+```
+
+With only the number form, every read fails with `config_unavailable`
+(`config_read_failed error_type=HTTPError status=403`). Keep the condition anchored on the
+parameter name; do not widen it to the project.
 
 ## Limits and timeouts
 

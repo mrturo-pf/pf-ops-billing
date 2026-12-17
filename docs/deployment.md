@@ -27,7 +27,9 @@ Never commit keys or credentials.
 2. Runtime service account `pf-ops-billing@<PROJECT_ID>.iam.gserviceaccount.com`.
 3. SMTP secret `PF_OPS_BILLING_SMTP`, readable by the runtime service account only.
 4. Parameter Manager parameter `pf-ops-billing-config`, readable by the runtime service
-   account only.
+   account only: `roles/parametermanager.parameterViewer` with a condition that accepts the
+   parameter by project number and by project ID (see [`operations.md`](operations.md)).
+   A condition with only one form makes the first run fail with `config_unavailable`.
 5. Keyless deployer service account with Workload Identity for this repository.
 
 ## Deploy settings
