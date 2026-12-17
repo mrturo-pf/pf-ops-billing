@@ -158,7 +158,14 @@ def create_app(
             config_text = config_loader(timeout_seconds=config_timeout)
             smtp_text = smtp_loader()
         except Exception as error:
-            _log(rid, "config_read_failed error_type=%s", type(error).__name__)
+            # HTTP status (None otherwise): tells an IAM denial from an outage.
+            status = getattr(getattr(error, "response", None), "status_code", None)
+            _log(
+                rid,
+                "config_read_failed error_type=%s status=%s",
+                type(error).__name__,
+                status,
+            )
             raise ReportError(503, "config_unavailable") from None
         if smtp_text is None:
             raise ReportError(503, "config_unavailable")
