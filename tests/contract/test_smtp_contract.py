@@ -236,13 +236,19 @@ def test_mail_failure_is_smtp_unavailable() -> None:
     assert env.mailer.sent == []
 
 
-def test_mail_failure_does_not_lose_the_report_state() -> None:
-    """After a mail failure the next call is not ``too_soon`` and sends the report."""
-    env = build_env(mail_error=RuntimeError("timeout"))
+def test_mail_failure_still_arms_the_minimum_interval() -> None:
+    """A send attempt arms the interval even if the mail fails; a retry waits."""
+    env = build_env(mail_error=RuntimeError("timeout"), interval=600)
     assert env.post().status_code == 503
     env.mailer.error = None
-    again = env.post()
-    assert again.status_code == 200
-    assert again.json()["status"] == "sent"
+    immediate = env.post()
+    assert immediate.status_code == 429
+    assert reason(immediate) == "too_soon"
+    assert len(env.billing.calls) == 1
+    assert env.mailer.sent == []
+    env.clock.advance(seconds=601)
+    later = env.post()
+    assert later.status_code == 200
+    assert later.json()["status"] == "sent"
     assert len(env.mailer.sent) == 1
     assert len(env.billing.calls) == 2

@@ -12,13 +12,21 @@ return ``None`` or change the app (not the contract tests).
 from __future__ import annotations
 
 import base64
+import io
 import json
+import logging
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
 import requests
 from billing_support import (
     NOW_KNOWN,
+    PASSWORD,
+    RECIPIENT,
+    RID,
+    SENDER,
+    TABLE,
     Env,
     FakeBilling,
     FakeClock,
@@ -32,6 +40,7 @@ from billing_support import (
 from fastapi.testclient import TestClient
 
 from pf_ops_billing.api import create_app
+from pf_ops_billing.logging_config import configure_logging
 from pf_ops_billing.parameter_manager import ParameterManagerReader
 
 PARENT = "projects/p/locations/global/parameters/pf-ops-billing-config/versions"
@@ -139,6 +148,53 @@ def test_unusable_content_is_config_invalid(session: Session) -> None:
     assert response.status_code == 500, response.text
     assert reason(response) == "config_invalid"
     env.assert_no_side_effects()
+
+
+@pytest.fixture
+def stream() -> Iterator[io.StringIO]:
+    """Configure logging and redirect its single handler into a buffer."""
+    configure_logging()
+    handlers = [
+        h
+        for h in logging.getLogger("pf_ops_billing").handlers
+        if isinstance(h, logging.StreamHandler)
+    ]
+    assert len(handlers) == 1
+    buffer = io.StringIO()
+    previous = handlers[0].setStream(buffer)
+    yield buffer
+    handlers[0].setStream(previous)
+
+
+PAYLOAD_SENTINEL = "payload-SENTINEL-c0ffee"
+
+
+@pytest.mark.parametrize(
+    ("session", "code"),
+    [
+        (Session([version()], token="next-page"), "multiple_pages"),
+        (Session([version(disabled=True)]), "no_enabled_version"),
+        (Session([version(created=None)]), "bad_version_list"),
+        (Session([version()], data=PAYLOAD_SENTINEL), "bad_payload"),
+    ],
+    ids=["multiple_pages", "no_enabled_version", "bad_version_list", "bad_payload"],
+)
+def test_config_read_none_logs_only_the_reason_code(
+    session: Session, code: str, stream: io.StringIO
+) -> None:
+    """Each ``None`` outcome logs ``config_read_none reason=<code>``, no content."""
+    env = env_with(session)
+    response = env.post(headers={"X-Request-ID": RID})
+    assert (response.status_code, reason(response)) == (500, "config_invalid")
+    events = [json.loads(x) for x in stream.getvalue().splitlines() if x.strip()]
+    messages = [e["message"] for e in events]
+    assert f"config_read_none reason={code}" in messages
+    assert [m for m in messages if m.startswith("config_read_none")] == [
+        f"config_read_none reason={code}"
+    ]
+    logged = stream.getvalue()
+    for secret in (PAYLOAD_SENTINEL, PASSWORD, RECIPIENT, SENDER, TABLE, "next-page"):
+        assert secret not in logged
 
 
 @pytest.mark.parametrize(
