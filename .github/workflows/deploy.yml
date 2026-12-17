@@ -6,13 +6,12 @@
 # created with --disable-vulnerability-scanning, runtime service account,
 # SMTP secret, Parameter Manager parameter, keyless deployer service account).
 #
-# TRIGGERS: push to main, pull_request and workflow_dispatch. Merging deploys,
-# so replace every placeholder below before merging this file.
+# TRIGGERS: push to main, pull_request and workflow_dispatch. Merging deploys.
 #
 # allow_first_deploy: true is for the FIRST deploy only; remove it afterwards.
 #
-# Placeholders below are replaced with the real values at deploy time; never
-# commit real project IDs or service-account addresses here.
+# The project ID and provider are identifiers, not secrets; the other PF
+# services commit them in the same way. Never commit keys or credentials.
 # ============================================================
 
 name: CI / Deploy to Cloud Run
@@ -37,15 +36,15 @@ jobs:
       repo_name: pf-ops-billing
       service_name: pf-ops-billing
       artifact_registry_repo: pf-ops-billing
-      runtime_service_account: pf-ops-billing@<PROJECT_ID>.iam.gserviceaccount.com
+      runtime_service_account: pf-ops-billing@coreassistant-474022.iam.gserviceaccount.com
       api_key_secret_name: ''
       database_mode: none
       extra_secret: PF_OPS_BILLING_SMTP=PF_OPS_BILLING_SMTP
       max_instances: 1
       concurrency: 1
       allow_first_deploy: true
-      workload_identity_provider: projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/<POOL>/providers/<PROVIDER>
-      deployer_service_account: pf-ops-billing-deployer@<PROJECT_ID>.iam.gserviceaccount.com
+      workload_identity_provider: projects/646185261155/locations/global/workloadIdentityPools/github-actions/providers/github-actions-oidc
+      deployer_service_account: pf-ops-billing-deployer@coreassistant-474022.iam.gserviceaccount.com
       smoke_url: ''
       smoke_requires_auth: true
     secrets: inherit

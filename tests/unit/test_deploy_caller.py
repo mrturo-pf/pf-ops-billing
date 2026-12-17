@@ -17,4 +17,5 @@ def test_deploy_caller_inputs() -> None:
     assert args["database_mode"] == "none"
     assert args["max_instances"] == 1
     assert args["concurrency"] == 1
+    assert "<" not in WORKFLOW.read_text().split("jobs:")[1]  # no placeholder left
     assert args["extra_secret"] == "PF_OPS_BILLING_SMTP=PF_OPS_BILLING_SMTP"
